@@ -16,6 +16,20 @@ export interface Product {
   description: string;
   featured?: boolean;
   inStock: boolean;
+  rating?: number;
+  reviews?: number;
+}
+
+export interface FoodItem {
+  id: string;
+  name: string;
+  price: number;
+  currency: 'USD';
+  image: string;
+  weightG: number;
+  kcal: number;
+  description: string;
+  inStock: boolean;
 }
 
 export interface CartItem {

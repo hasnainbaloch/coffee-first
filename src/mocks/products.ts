@@ -14,9 +14,11 @@ export const products: Product[] = [
     notes: ['jasmine', 'bergamot', 'lemon'],
     brewMethods: ['filter', 'aeropress', 'cold-brew'],
     description:
-      'A delicate washed Ethiopian with a perfumed cup — floral aromatics, citrus acidity, and a clean, tea-like finish.',
+      'A delicate washed Ethiopian with a perfumed cup — floral aromatics, citrus acidity, and a clean, tea-like finish. Grown above 1,900m in the Yirgacheffe highlands and processed by smallholder farmers who have refined their method over generations.',
     featured: true,
     inStock: true,
+    rating: 4.8,
+    reviews: 2148,
   },
   {
     id: 'colombia-huila',
@@ -31,9 +33,11 @@ export const products: Product[] = [
     notes: ['milk chocolate', 'caramel', 'red apple'],
     brewMethods: ['filter', 'espresso', 'french-press'],
     description:
-      'A versatile, crowd-pleasing Colombian. Sweet, balanced, and forgiving across brew methods.',
+      'A versatile, crowd-pleasing Colombian. Sweet, balanced, and forgiving across brew methods. Sourced from cooperative farms in the Huila region — the engine of modern Colombian specialty coffee.',
     featured: true,
     inStock: true,
+    rating: 4.6,
+    reviews: 3987,
   },
   {
     id: 'house-espresso',
@@ -47,9 +51,12 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80',
     notes: ['dark chocolate', 'hazelnut', 'brown sugar'],
     brewMethods: ['espresso'],
-    description: 'Built for milk drinks and pulled shots. Heavy body, syrupy sweetness, low acidity.',
+    description:
+      'Built for milk drinks and pulled shots. Heavy body, syrupy sweetness, low acidity. The Brazil base gives chocolate and nuts; the Guatemalan adds structure and a long finish.',
     featured: true,
     inStock: true,
+    rating: 4.7,
+    reviews: 5021,
   },
   {
     id: 'kenya-aa',
@@ -64,8 +71,10 @@ export const products: Product[] = [
     notes: ['blackcurrant', 'grapefruit', 'tomato'],
     brewMethods: ['filter', 'aeropress'],
     description:
-      'A juicy, structured Kenyan. Punchy fruit acidity and a winey body — best as a pour-over.',
+      'A juicy, structured Kenyan. Punchy fruit acidity and a winey body — best as a pour-over. AA grade with rigorous sorting; expect intensity and clarity in equal measure.',
     inStock: true,
+    rating: 4.9,
+    reviews: 1284,
   },
   {
     id: 'guatemala-antigua',
@@ -79,8 +88,11 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1559525839-d9acfd03a4ee?auto=format&fit=crop&w=900&q=80',
     notes: ['cocoa', 'orange peel', 'almond'],
     brewMethods: ['filter', 'espresso'],
-    description: 'Classic volcanic-soil bourbon. Soft chocolate, gentle citrus, long finish.',
+    description:
+      'Classic volcanic-soil bourbon. Soft chocolate, gentle citrus, long finish. The kind of coffee that disappears quickly.',
     inStock: true,
+    rating: 4.5,
+    reviews: 892,
   },
   {
     id: 'sumatra-mandheling',
@@ -94,8 +106,11 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&w=900&q=80',
     notes: ['cedar', 'tobacco', 'molasses'],
     brewMethods: ['french-press', 'filter'],
-    description: 'Earthy and full-bodied. Low acidity, deep savory notes — a French-press staple.',
+    description:
+      'Earthy and full-bodied. Low acidity, deep savory notes — a French-press staple. Wet-hulled in the Sumatran tradition, which gives it its unmistakable rustic character.',
     inStock: true,
+    rating: 4.4,
+    reviews: 1567,
   },
   {
     id: 'costa-rica-tarrazu',
@@ -109,8 +124,11 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=80',
     notes: ['honey', 'stone fruit', 'vanilla'],
     brewMethods: ['filter', 'espresso', 'aeropress'],
-    description: 'Honey-processed for sweetness. Round, lush body and a clean stone-fruit finish.',
+    description:
+      'Honey-processed for sweetness. Round, lush body and a clean stone-fruit finish. Costa Rica at its most polished.',
     inStock: false,
+    rating: 4.7,
+    reviews: 743,
   },
   {
     id: 'decaf-swiss-water',
@@ -124,8 +142,11 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
     notes: ['baking chocolate', 'walnut', 'raisin'],
     brewMethods: ['filter', 'espresso', 'french-press'],
-    description: 'Chemical-free Swiss Water process. The flavor of a great medium roast, none of the buzz.',
+    description:
+      'Chemical-free Swiss Water process. The flavor of a great medium roast, none of the buzz.',
     inStock: true,
+    rating: 4.3,
+    reviews: 528,
   },
 ];
 
