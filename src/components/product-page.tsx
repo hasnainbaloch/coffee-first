@@ -7,17 +7,17 @@ import Animated, {
   Extrapolation,
   interpolate,
   type SharedValue,
-  useAnimatedProps,
   useAnimatedStyle,
+  useSharedValue,
+  withSpring,
 } from 'react-native-reanimated';
 import { Plus } from 'lucide-react-native';
 import { Text, YStack } from 'tamagui';
 import { useCartStore } from '@/store/cart';
 import type { Product, Roast } from '@/types';
+import { GlassPill } from './glass-pill';
 import { SIZES, SizeSelector, type SizeId } from './size-selector';
 import { TemperatureToggle, type TempId } from './temperature-toggle';
-
-const AnimatedImage = Animated.createAnimatedComponent(Image);
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
@@ -54,6 +54,8 @@ export function ProductPage({ product, index, scrollY, topInset }: ProductPagePr
   const add = useCartStore((s) => s.add);
   const [size, setSize] = useState<SizeId>('M');
   const [temp, setTemp] = useState<TempId>('hot');
+  const plusScale = useSharedValue(1);
+  const plusStyle = useAnimatedStyle(() => ({ transform: [{ scale: plusScale.value }] }));
 
   const textColor = ROAST_TEXT[product.roast];
   const mutedColor = ROAST_MUTED[product.roast];
@@ -75,14 +77,7 @@ export function ProductPage({ product, index, scrollY, topInset }: ProductPagePr
           scale: interpolate(scrollY.value, input, [0.7, 1, 0.7], Extrapolation.CLAMP),
         },
       ],
-      opacity: interpolate(scrollY.value, input, [0.55, 1, 0.55], Extrapolation.CLAMP),
-    };
-  });
-
-  const blurProps = useAnimatedProps(() => {
-    const input = [(index - 1) * SCREEN_H, index * SCREEN_H, (index + 1) * SCREEN_H];
-    return {
-      blurRadius: interpolate(scrollY.value, input, [14, 0, 14], Extrapolation.CLAMP),
+      opacity: interpolate(scrollY.value, input, [0.45, 1, 0.45], Extrapolation.CLAMP),
     };
   });
 
@@ -148,21 +143,30 @@ export function ProductPage({ product, index, scrollY, topInset }: ProductPagePr
           onPress={() => router.push(`/product/${product.id}`)}
           style={styles.imagePressable}
         >
-          <AnimatedImage
+          <Image
             source={product.image}
             style={styles.image}
             contentFit="cover"
             transition={250}
-            animatedProps={blurProps}
           />
         </Pressable>
 
         <Pressable
+          onPressIn={() => {
+            plusScale.value = withSpring(0.88, { damping: 14, stiffness: 320 });
+          }}
+          onPressOut={() => {
+            plusScale.value = withSpring(1, { damping: 12, stiffness: 220 });
+          }}
           onPress={() => add(product.id, 1)}
           hitSlop={8}
-          style={[styles.plusBtn, { backgroundColor: textColor }]}
+          style={styles.plusBtn}
         >
-          <Plus size={20} color={product.roast === 'dark' ? '#1F1B17' : '#FFFCF7'} />
+          <Animated.View style={plusStyle}>
+            <GlassPill tone={product.roast === 'dark' ? 'light' : 'dark'} style={styles.plusGlass}>
+              <Plus size={26} color={textColor} strokeWidth={2.4} />
+            </GlassPill>
+          </Animated.View>
         </Pressable>
       </Animated.View>
 
@@ -215,16 +219,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: SCREEN_H * 0.05,
     right: SCREEN_W * 0.14,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
+  },
+  plusGlass: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
   },
   controlsWrap: {
     position: 'absolute',

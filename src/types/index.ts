@@ -30,6 +30,8 @@ export interface FoodItem {
   kcal: number;
   description: string;
   inStock: boolean;
+  bgTop: string;
+  bgBottom: string;
 }
 
 export interface CartItem {

@@ -1,128 +1,142 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Dimensions, Pressable, StyleSheet } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
   type SharedValue,
-  useAnimatedProps,
   useAnimatedStyle,
+  useSharedValue,
+  withSpring,
 } from 'react-native-reanimated';
 import { Plus } from 'lucide-react-native';
 import { Text, YStack } from 'tamagui';
 import { useCartStore } from '@/store/cart';
 import type { FoodItem } from '@/types';
-
-const AnimatedImage = Animated.createAnimatedComponent(Image);
+import { GlassPill } from './glass-pill';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 const INK = '#1F1B17';
-const FADED = 'rgba(31,27,23,0.22)';
-const SUBTLE = 'rgba(31,27,23,0.45)';
 
 interface FoodPageProps {
   food: FoodItem;
   index: number;
-  scrollX: SharedValue<number>;
+  scrollY: SharedValue<number>;
   topInset: number;
 }
 
-export function FoodPage({ food, index, scrollX, topInset }: FoodPageProps) {
+export function FoodPage({ food, index, scrollY, topInset }: FoodPageProps) {
   const add = useCartStore((s) => s.add);
+  const plusScale = useSharedValue(1);
+  const plusStyle = useAnimatedStyle(() => ({ transform: [{ scale: plusScale.value }] }));
 
   const imageStyle = useAnimatedStyle(() => {
-    const input = [(index - 1) * SCREEN_W, index * SCREEN_W, (index + 1) * SCREEN_W];
+    const input = [(index - 1) * SCREEN_H, index * SCREEN_H, (index + 1) * SCREEN_H];
     return {
       transform: [
         {
-          translateX: interpolate(
-            scrollX.value,
+          translateY: interpolate(
+            scrollY.value,
             input,
-            [SCREEN_W * 0.4, 0, -SCREEN_W * 0.4],
+            [-SCREEN_H * 0.25, 0, SCREEN_H * 0.25],
             Extrapolation.CLAMP,
           ),
         },
         {
-          scale: interpolate(scrollX.value, input, [0.75, 1, 0.75], Extrapolation.CLAMP),
+          scale: interpolate(scrollY.value, input, [0.7, 1, 0.7], Extrapolation.CLAMP),
         },
       ],
-      opacity: interpolate(scrollX.value, input, [0.55, 1, 0.55], Extrapolation.CLAMP),
-    };
-  });
-
-  const blurProps = useAnimatedProps(() => {
-    const input = [(index - 1) * SCREEN_W, index * SCREEN_W, (index + 1) * SCREEN_W];
-    return {
-      blurRadius: interpolate(scrollX.value, input, [14, 0, 14], Extrapolation.CLAMP),
+      opacity: interpolate(scrollY.value, input, [0.45, 1, 0.45], Extrapolation.CLAMP),
     };
   });
 
   const titleStyle = useAnimatedStyle(() => {
-    const input = [(index - 1) * SCREEN_W, index * SCREEN_W, (index + 1) * SCREEN_W];
+    const input = [(index - 1) * SCREEN_H, index * SCREEN_H, (index + 1) * SCREEN_H];
     return {
-      opacity: interpolate(scrollX.value, input, [0, 1, 0], Extrapolation.CLAMP),
+      opacity: interpolate(scrollY.value, input, [0, 1, 0], Extrapolation.CLAMP),
       transform: [
         {
-          translateX: interpolate(
-            scrollX.value,
-            input,
-            [SCREEN_W * 0.5, 0, -SCREEN_W * 0.5],
-            Extrapolation.CLAMP,
-          ),
+          translateY: interpolate(scrollY.value, input, [60, 0, -60], Extrapolation.CLAMP),
         },
       ],
     };
   });
 
-  const metaStyle = useAnimatedStyle(() => {
-    const input = [(index - 1) * SCREEN_W, index * SCREEN_W, (index + 1) * SCREEN_W];
+  const priceStyle = useAnimatedStyle(() => {
+    const input = [(index - 1) * SCREEN_H, index * SCREEN_H, (index + 1) * SCREEN_H];
     return {
-      opacity: interpolate(scrollX.value, input, [0, 1, 0], Extrapolation.CLAMP),
+      opacity: interpolate(scrollY.value, input, [0, 1, 0], Extrapolation.CLAMP),
+      transform: [
+        {
+          translateY: interpolate(scrollY.value, input, [80, 0, -80], Extrapolation.CLAMP),
+        },
+      ],
     };
   });
 
   return (
     <YStack width={SCREEN_W} height={SCREEN_H} ov="hidden">
-      <Animated.View style={[styles.titleWrap, { top: topInset + 180 }, titleStyle]}>
-        <YStack ai="flex-end" px="$5">
+      <LinearGradient
+        colors={[food.bgTop, food.bgBottom]}
+        locations={[0, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <Animated.View style={[styles.titleWrap, { top: topInset + 60 }, titleStyle]}>
+        <YStack ai="center" px="$5">
           <Text
-            fontSize={26}
-            fontWeight="800"
-            letterSpacing={-0.5}
+            fontSize={11}
+            fontWeight="700"
+            letterSpacing={2}
+            tt="uppercase"
             color={INK}
-            ta="right"
+            opacity={0.6}
+            mb="$2"
+          >
+            menu
+          </Text>
+          <Text
+            fontSize={32}
+            fontWeight="800"
+            letterSpacing={-0.7}
+            color={INK}
+            ta="center"
             numberOfLines={2}
-            maxWidth={SCREEN_W * 0.55}
           >
             {food.name}
           </Text>
-          <Text fontSize={28} fontWeight="700" color={SUBTLE} mt="$3">
-            ${food.price.toFixed(2)}
+          <Text fontSize="$3" color={INK} opacity={0.55} mt="$2">
+            {food.weightG}g · {food.kcal}kcal
           </Text>
         </YStack>
       </Animated.View>
 
       <Animated.View style={[styles.imageWrap, imageStyle]}>
-        <AnimatedImage
-          source={food.image}
-          style={styles.image}
-          contentFit="contain"
-          transition={250}
-          animatedProps={blurProps}
-        />
+        <Image source={food.image} style={styles.image} contentFit="contain" transition={250} />
+
+        <Pressable
+          onPressIn={() => {
+            plusScale.value = withSpring(0.88, { damping: 14, stiffness: 320 });
+          }}
+          onPressOut={() => {
+            plusScale.value = withSpring(1, { damping: 12, stiffness: 220 });
+          }}
+          onPress={() => add(food.id, 1)}
+          hitSlop={8}
+          style={styles.plusBtn}
+        >
+          <Animated.View style={plusStyle}>
+            <GlassPill tone="light" style={styles.plusGlass}>
+              <Plus size={26} color={INK} strokeWidth={2.2} />
+            </GlassPill>
+          </Animated.View>
+        </Pressable>
       </Animated.View>
 
-      <Pressable
-        onPress={() => add(food.id, 1)}
-        hitSlop={8}
-        style={[styles.plusBtn, { bottom: SCREEN_H * 0.35 }]}
-      >
-        <Plus size={20} color={INK} strokeWidth={2.2} />
-      </Pressable>
-
-      <Animated.View style={[styles.metaWrap, metaStyle]}>
-        <Text fontSize={26} fontWeight="800" color={FADED} letterSpacing={-0.4}>
-          {food.weightG}g / {food.kcal}kcal
+      <Animated.View style={[styles.priceWrap, priceStyle]}>
+        <Text fontSize={32} fontWeight="800" color={INK}>
+          ${food.price.toFixed(2)}
         </Text>
       </Animated.View>
     </YStack>
@@ -137,33 +151,34 @@ const styles = StyleSheet.create({
   },
   imageWrap: {
     position: 'absolute',
-    bottom: SCREEN_H * 0.08,
+    top: SCREEN_H * 0.26,
     left: 0,
     right: 0,
-    height: SCREEN_H * 0.5,
+    height: SCREEN_H * 0.4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  image: { width: SCREEN_W * 0.85, height: '100%' },
+  image: { width: SCREEN_W * 0.7, height: '100%' },
   plusBtn: {
     position: 'absolute',
-    left: SCREEN_W * 0.1,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#FFFCF7',
-    alignItems: 'center',
-    justifyContent: 'center',
+    bottom: SCREEN_H * 0.04,
+    right: SCREEN_W * 0.14,
     shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 6,
-    zIndex: 5,
   },
-  metaWrap: {
+  plusGlass: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
+  priceWrap: {
     position: 'absolute',
-    right: 20,
-    bottom: 28,
+    bottom: SCREEN_H * 0.12,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
 });

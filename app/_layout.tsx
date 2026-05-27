@@ -41,6 +41,7 @@ export default function RootLayout() {
                   name="cart"
                   options={{ presentation: 'modal', headerShown: false }}
                 />
+                <Stack.Screen name="menu" options={{ headerShown: false }} />
                 <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
               </Stack>
               <StatusBar style={isDark ? 'light' : 'dark'} />

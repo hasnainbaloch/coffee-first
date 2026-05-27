@@ -85,7 +85,7 @@ export const products: Product[] = [
     price: 21,
     currency: 'USD',
     image:
-      'https://images.unsplash.com/photo-1559525839-d9acfd03a4ee?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=900&q=80',
     notes: ['cocoa', 'orange peel', 'almond'],
     brewMethods: ['filter', 'espresso'],
     description:

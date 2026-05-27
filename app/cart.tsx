@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, ShoppingBag, X } from 'lucide-react-native';
-import { Button, Text, XStack, YStack } from 'tamagui';
+import { Text, XStack, YStack } from 'tamagui';
+import { GlassPill } from '@/components/glass-pill';
 import { useCartItems } from '@/hooks/use-cart-items';
 import { useCartStore } from '@/store/cart';
 
@@ -21,7 +22,9 @@ export default function CartScreen() {
     <YStack flex={1} bg="$background" pt={insets.top}>
       <XStack ai="center" jc="space-between" px="$4" py="$2">
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={28} color={INK} strokeWidth={2.4} />
+          <GlassPill tone="light" style={styles.headerBtn}>
+            <ChevronLeft size={22} color={INK} strokeWidth={2.4} />
+          </GlassPill>
         </Pressable>
 
         <YStack>
@@ -63,8 +66,10 @@ export default function CartScreen() {
         >
           {items.map((item) => (
             <XStack key={item.id} ai="center" px="$5" py="$3" gap="$3">
-              <Pressable onPress={() => remove(item.id)} hitSlop={8} style={styles.removeBtn}>
-                <X size={14} color={SUBTLE} strokeWidth={2.4} />
+              <Pressable onPress={() => remove(item.id)} hitSlop={8}>
+                <GlassPill tone="light" style={styles.removeBtn}>
+                  <X size={14} color={SUBTLE} strokeWidth={2.4} />
+                </GlassPill>
               </Pressable>
 
               <YStack width={72} height={72} br="$5" ov="hidden">
@@ -106,24 +111,19 @@ export default function CartScreen() {
           </Text>
         </XStack>
 
-        <Button
-          size="$6"
-          br="$12"
-          bg="#FFFCF7"
-          borderWidth={0}
-          height={64}
+        <Pressable
           disabled={items.length === 0}
-          opacity={items.length === 0 ? 0.45 : 1}
-          pressStyle={{ scale: 0.98, opacity: 0.9 }}
-          style={styles.buyBtn}
           onPress={() =>
             Alert.alert('Buy', 'Mock checkout. Wire to the real backend when it lands.')
           }
+          style={{ opacity: items.length === 0 ? 0.45 : 1 }}
         >
-          <Text fontSize={26} fontWeight="800" color={INK} letterSpacing={0.5}>
-            BUY
-          </Text>
-        </Button>
+          <GlassPill tone="light" intensity={80} style={styles.buyBtn}>
+            <Text fontSize={26} fontWeight="800" color={INK} letterSpacing={0.5}>
+              BUY
+            </Text>
+          </GlassPill>
+        </Pressable>
       </YStack>
     </YStack>
   );
@@ -144,15 +144,20 @@ const styles = StyleSheet.create({
   },
   list: { flex: 1 },
   listContent: { paddingTop: 8, paddingBottom: 16 },
+  headerBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
   removeBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(31,27,23,0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
   },
   buyBtn: {
+    height: 64,
+    borderRadius: 32,
+    width: '100%',
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 18,

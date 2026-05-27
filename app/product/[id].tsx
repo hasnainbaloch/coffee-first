@@ -1,54 +1,47 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Check,
+  ArrowUpRight,
+  Bookmark,
   ChevronLeft,
-  ChevronRight,
-  Coffee,
-  Heart,
+  Menu as MenuIcon,
   Minus,
   Plus,
-  Share2,
-  ShoppingBag,
-  Star,
+  SquarePen,
 } from 'lucide-react-native';
-import { ScrollView, Text, XStack, YStack } from 'tamagui';
+import { Text, XStack, YStack } from 'tamagui';
 import { getProduct } from '@/api/products';
 import { queryKeys } from '@/api/query-keys';
+import { GlassPill } from '@/components/glass-pill';
 import { useCartStore } from '@/store/cart';
+import type { BrewMethod } from '@/types';
 
-const BG = '#15120F';
-const CARD = '#1F1B17';
-const INK = '#FFFCF7';
-const MUTED = 'rgba(255,252,247,0.55)';
-const FAINT = 'rgba(255,252,247,0.35)';
+const PAGE = '#FFFCF7';
+const INK = '#1F1B17';
+const MUTED = 'rgba(31,27,23,0.55)';
+const HAIRLINE = 'rgba(31,27,23,0.08)';
 const ACCENT = '#D08C57';
-const HAIRLINE = 'rgba(255,252,247,0.1)';
+const NOTE_BG = '#F1E8DC';
 
-type SizeId = 'S' | 'M' | 'L';
-
-const SIZES: { id: SizeId; label: string; priceDelta: number; iconSize: number }[] = [
-  { id: 'S', label: 'Small', priceDelta: -0.5, iconSize: 44 },
-  { id: 'M', label: 'Medium', priceDelta: 0, iconSize: 54 },
-  { id: 'L', label: 'Large', priceDelta: 1, iconSize: 64 },
-];
-
-const DESC_TRUNCATE = 110;
+const BREW_TIME: Record<BrewMethod, string> = {
+  espresso: '30s',
+  filter: '4min',
+  'french-press': '4min',
+  aeropress: '90s',
+  'cold-brew': '12h',
+};
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const add = useCartStore((s) => s.add);
-  const [size, setSize] = useState<SizeId>('L');
   const [qty, setQty] = useState(1);
-  const [favorite, setFavorite] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
 
   const { data: product, isLoading } = useQuery({
     queryKey: queryKeys.products.detail(id),
@@ -58,7 +51,7 @@ export default function ProductDetailScreen() {
 
   if (isLoading) {
     return (
-      <YStack flex={1} bg={BG} ai="center" jc="center">
+      <YStack flex={1} bg={PAGE} ai="center" jc="center">
         <Text color={MUTED}>Loading…</Text>
       </YStack>
     );
@@ -66,7 +59,7 @@ export default function ProductDetailScreen() {
 
   if (!product) {
     return (
-      <YStack flex={1} bg={BG} ai="center" jc="center">
+      <YStack flex={1} bg={PAGE} ai="center" jc="center">
         <Text fontSize="$8" fontWeight="700" color={INK}>
           Not found
         </Text>
@@ -74,270 +67,320 @@ export default function ProductDetailScreen() {
     );
   }
 
-  const displayPrice = product.price + (SIZES.find((s) => s.id === size)?.priceDelta ?? 0);
-  const rating = product.rating ?? 4.5;
-  const reviews = product.reviews ?? 0;
-  const needsTruncation = product.description.length > DESC_TRUNCATE && !expanded;
-  const visibleDescription = needsTruncation
-    ? product.description.slice(0, DESC_TRUNCATE).trimEnd()
-    : product.description;
+  const brewTime = BREW_TIME[product.brewMethods[0] ?? 'filter'] ?? '4min';
 
   return (
-    <YStack flex={1} bg={BG}>
-      <YStack height="46%" position="relative">
-        <Image source={product.image} style={styles.hero} contentFit="cover" transition={200} />
-        <LinearGradient
-          colors={['rgba(0,0,0,0.15)', 'rgba(21,18,15,0.0)', 'rgba(21,18,15,1.0)']}
-          locations={[0, 0.6, 1]}
-          style={StyleSheet.absoluteFill}
-        />
+    <YStack flex={1} bg={PAGE}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
+      >
+        {/* Hero image card */}
+        <YStack px="$3" pt={insets.top + 8}>
+          <YStack height={260} br="$8" ov="hidden" bg="$color2">
+            <Image
+              source={product.image}
+              style={styles.hero}
+              contentFit="cover"
+              transition={250}
+            />
+          </YStack>
 
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={8}
-          style={[styles.frostBtn, { top: insets.top + 8, left: 16 }]}
-        >
-          <ChevronLeft size={20} color={INK} strokeWidth={2.4} />
-        </Pressable>
+          {/* Floating buttons over hero */}
+          <YStack position="absolute" top={insets.top + 24} left={24}>
+            <Pressable onPress={() => router.back()} hitSlop={8}>
+              <GlassPill tone="light" style={styles.iconBtn}>
+                <ChevronLeft size={20} color={INK} strokeWidth={2.4} />
+              </GlassPill>
+            </Pressable>
+          </YStack>
 
-        <Pressable
-          onPress={() =>
-            Alert.alert('Share', `Sharing ${product.name}. Hook to expo-sharing when ready.`)
-          }
-          hitSlop={8}
-          style={[styles.frostBtn, { top: insets.top + 8, right: 16 }]}
-        >
-          <Share2 size={18} color={INK} strokeWidth={2.2} />
-        </Pressable>
+          <XStack position="absolute" top={insets.top + 24} right={24} gap="$2">
+            <Pressable
+              onPress={() => Alert.alert('Brewing notes', 'Coming soon.')}
+              hitSlop={8}
+            >
+              <GlassPill tone="light" style={styles.iconBtn}>
+                <SquarePen size={18} color={INK} strokeWidth={2.2} />
+              </GlassPill>
+            </Pressable>
+            <Pressable onPress={() => setBookmarked((b) => !b)} hitSlop={8}>
+              <GlassPill tone="light" style={styles.iconBtn}>
+                <Bookmark
+                  size={18}
+                  color={bookmarked ? ACCENT : INK}
+                  fill={bookmarked ? ACCENT : 'transparent'}
+                  strokeWidth={2.2}
+                />
+              </GlassPill>
+            </Pressable>
+            <Pressable
+              onPress={() =>
+                Alert.alert('Share', `Sharing ${product.name}. Hook to expo-sharing when ready.`)
+              }
+              hitSlop={8}
+            >
+              <GlassPill tone="light" style={styles.iconBtn}>
+                <ArrowUpRight size={18} color={INK} strokeWidth={2.2} />
+              </GlassPill>
+            </Pressable>
+          </XStack>
+        </YStack>
 
-        <Pressable
-          onPress={() => setFavorite((f) => !f)}
-          hitSlop={8}
-          style={[styles.frostBtn, { top: insets.top + 64, right: 16 }]}
-        >
-          <Heart
-            size={18}
-            color={favorite ? ACCENT : INK}
-            fill={favorite ? ACCENT : 'transparent'}
-            strokeWidth={2.2}
-          />
-        </Pressable>
-      </YStack>
+        {/* Title + by-line */}
+        <YStack px="$5" pt="$6">
+          <Text
+            fontFamily="serif"
+            fontSize={30}
+            fontWeight="700"
+            color={INK}
+            lineHeight={36}
+            letterSpacing={-0.5}
+          >
+            {product.name}
+          </Text>
 
-      <YStack flex={1} bg={CARD} br="$8" mt={-28} px="$5" pt="$5">
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <XStack ai="flex-start" jc="space-between" gap="$3">
-            <YStack flex={1}>
-              <Text fontSize={22} fontWeight="700" color={INK} numberOfLines={1}>
-                {product.name}
-              </Text>
-              <XStack ai="center" gap="$1" mt="$2">
-                <Star size={14} color={ACCENT} fill={ACCENT} strokeWidth={0} />
-                <Text fontSize="$2" color={MUTED}>
-                  {rating.toFixed(1)} ({reviews.toLocaleString()})
-                </Text>
-              </XStack>
-            </YStack>
-            <XStack ai="baseline" gap="$1">
-              <Text fontSize={18} fontWeight="700" color={ACCENT}>
-                $
-              </Text>
-              <Text fontSize={28} fontWeight="800" color={INK} letterSpacing={-0.5}>
-                {displayPrice.toFixed(2)}
-              </Text>
-            </XStack>
+          <XStack ai="center" mt="$3" flexWrap="wrap">
+            <Text fontSize="$3" color={MUTED}>
+              by {product.origin}
+              {'  '}·{'  '}
+            </Text>
+            <Text
+              fontSize="$3"
+              color={INK}
+              textDecorationLine="underline"
+              onPress={() => Alert.alert('Brewing Guide', 'Linked guide coming soon.')}
+            >
+              See Brewing Guide
+            </Text>
           </XStack>
 
-          <YStack height={1} bg={HAIRLINE} my="$4" />
+          <Text fontSize="$3" color={MUTED} mt="$4" lineHeight={20}>
+            {product.description}
+          </Text>
 
-          <YStack mb="$4">
-            <Text fontSize="$4" fontWeight="600" color={INK} mb="$2">
-              Description
+          {/* Stats row */}
+          <XStack mt="$5" jc="space-between">
+            <Stat label="Roast" value={product.roast.replace('-', ' ')} />
+            <Stat label="Brew Time" value={brewTime} />
+            <Stat label="Notes" value={String(product.notes.length)} />
+            <Stat label="Weight" value={`${product.weightG}g`} />
+          </XStack>
+        </YStack>
+
+        {/* Tasting Notes section */}
+        <YStack mt="$6" pl="$5">
+          <XStack ai="center" jc="space-between" pr="$5" mb="$3">
+            <Text fontFamily="serif" fontSize={24} fontWeight="700" color={INK} letterSpacing={-0.3}>
+              Tasting Notes
             </Text>
-            <Text fontSize="$3" color={MUTED} lineHeight={20}>
-              {visibleDescription}
-              {needsTruncation ? '… ' : expanded ? ' ' : ''}
-              {(needsTruncation || expanded) && (
-                <Text
-                  fontSize="$3"
-                  fontWeight="600"
-                  color={ACCENT}
-                  onPress={() => setExpanded((e) => !e)}
-                >
-                  {expanded ? 'Show less' : 'Read More'}
+            <Pressable
+              onPress={() =>
+                Alert.alert('Add All', 'Adding all notes to your tasting log — coming soon.')
+              }
+              hitSlop={8}
+            >
+              <XStack
+                ai="center"
+                gap="$1"
+                px="$3"
+                py="$2"
+                br="$10"
+                borderWidth={StyleSheet.hairlineWidth}
+                borderColor={HAIRLINE}
+              >
+                <Text fontSize="$3" color={INK} fontWeight="600">
+                  Add All
                 </Text>
-              )}
-            </Text>
-          </YStack>
+                <Plus size={14} color={INK} strokeWidth={2.4} />
+              </XStack>
+            </Pressable>
+          </XStack>
 
-          <YStack mb="$5">
-            <Text fontSize="$4" fontWeight="600" color={INK} mb="$3">
-              Beverage size
-            </Text>
-            <XStack ai="flex-end" jc="space-between" px="$2">
-              {SIZES.map((s) => {
-                const active = s.id === size;
-                return (
-                  <Pressable
-                    key={s.id}
-                    onPress={() => setSize(s.id)}
-                    hitSlop={8}
-                    style={styles.sizeBtn}
-                  >
-                    <YStack ai="center" gap="$2">
-                      <YStack
-                        width={72}
-                        height={72}
-                        ai="center"
-                        jc="center"
-                        style={[
-                          styles.cupWrap,
-                          active && { borderColor: ACCENT },
-                        ]}
-                      >
-                        <Coffee
-                          size={s.iconSize - 14}
-                          color={active ? ACCENT : INK}
-                          strokeWidth={1.4}
-                        />
-                        {active && (
-                          <YStack
-                            position="absolute"
-                            bottom={-4}
-                            right={-4}
-                            width={20}
-                            height={20}
-                            br="$10"
-                            bg={ACCENT}
-                            ai="center"
-                            jc="center"
-                          >
-                            <Check size={12} color={INK} strokeWidth={3} />
-                          </YStack>
-                        )}
-                      </YStack>
-                      <Text
-                        fontSize="$3"
-                        color={active ? INK : MUTED}
-                        fontWeight={active ? '600' : '400'}
-                      >
-                        {s.label}
-                      </Text>
-                    </YStack>
-                  </Pressable>
-                );
-              })}
-            </XStack>
-          </YStack>
-        </ScrollView>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingRight: 20, gap: 12 }}
+          >
+            {product.notes.map((note, idx) => (
+              <NoteCard key={note} note={note} index={idx} />
+            ))}
+          </ScrollView>
+        </YStack>
 
+        {/* Brew Methods chips */}
+        <YStack px="$5" mt="$6">
+          <Text
+            fontFamily="serif"
+            fontSize={20}
+            fontWeight="700"
+            color={INK}
+            letterSpacing={-0.3}
+            mb="$3"
+          >
+            Brew Methods
+          </Text>
+          <XStack flexWrap="wrap" gap="$2">
+            {product.brewMethods.map((b) => (
+              <YStack
+                key={b}
+                px="$3"
+                py="$2"
+                br="$10"
+                borderWidth={StyleSheet.hairlineWidth}
+                borderColor={HAIRLINE}
+              >
+                <Text fontSize="$2" color={INK} tt="capitalize">
+                  {b.replace('-', ' ')}
+                </Text>
+              </YStack>
+            ))}
+          </XStack>
+        </YStack>
+      </ScrollView>
+
+      {/* Bottom action bar */}
+      <XStack
+        position="absolute"
+        bottom={0}
+        left={0}
+        right={0}
+        px="$4"
+        pb={insets.bottom + 12}
+        pt="$3"
+        ai="center"
+        gap="$2"
+        bg={PAGE}
+        borderTopWidth={StyleSheet.hairlineWidth}
+        borderColor={HAIRLINE}
+      >
+        {/* Quantity stepper pill */}
         <XStack
           ai="center"
           gap="$2"
-          pt="$3"
-          pb={insets.bottom + 12}
-          borderTopWidth={1}
+          px="$3"
+          py="$2"
+          br="$10"
+          borderWidth={StyleSheet.hairlineWidth}
           borderColor={HAIRLINE}
         >
-          <XStack
-            onPress={() => Alert.alert('Customize', 'Brew method, grind, milk — coming soon.')}
-            ai="center"
-            jc="center"
-            gap="$2"
-            px="$4"
-            py="$3"
-            br="$10"
-            borderWidth={1}
-            borderColor={HAIRLINE}
-            pressStyle={{ opacity: 0.7 }}
-            cursor="pointer"
+          <Pressable
+            onPress={() => setQty(Math.max(1, qty - 1))}
+            hitSlop={6}
+            disabled={qty <= 1}
+            style={{ opacity: qty <= 1 ? 0.35 : 1 }}
           >
-            <Text fontSize="$3" color={INK} fontWeight="600">
-              Customize
-            </Text>
-            <ChevronRight size={16} color={INK} strokeWidth={2.2} />
-          </XStack>
+            <Minus size={16} color={INK} strokeWidth={2.4} />
+          </Pressable>
+          <Text fontSize="$3" color={INK} fontWeight="600">
+            Cups for {qty}
+          </Text>
+          <Pressable onPress={() => setQty(qty + 1)} hitSlop={6}>
+            <Plus size={16} color={INK} strokeWidth={2.4} />
+          </Pressable>
+        </XStack>
 
+        {/* Ask / Customize pill */}
+        <Pressable
+          onPress={() => Alert.alert('Customize', 'Brew method, grind, milk — coming soon.')}
+          hitSlop={4}
+        >
           <XStack
-            flex={1}
             ai="center"
-            jc="center"
             gap="$2"
             px="$3"
             py="$3"
             br="$10"
-            borderWidth={1}
+            borderWidth={StyleSheet.hairlineWidth}
             borderColor={HAIRLINE}
           >
-            <Text fontSize="$3" color={FAINT} fontWeight="500">
-              QTY
+            <MenuIcon size={16} color={INK} strokeWidth={2.4} />
+            <Text fontSize="$3" color={INK} fontWeight="600">
+              Ask
             </Text>
-            <YStack width={1} height={14} bg={HAIRLINE} />
-            <Pressable
-              onPress={() => setQty(Math.max(1, qty - 1))}
-              hitSlop={6}
-              disabled={qty <= 1}
-              style={{ opacity: qty <= 1 ? 0.35 : 1 }}
-            >
-              <Minus size={14} color={INK} strokeWidth={2.4} />
-            </Pressable>
-            <Text fontSize="$4" color={INK} fontWeight="700" minWidth={16} ta="center">
-              {qty}
-            </Text>
-            <Pressable onPress={() => setQty(qty + 1)} hitSlop={6}>
-              <Plus size={14} color={INK} strokeWidth={2.4} />
-            </Pressable>
           </XStack>
+        </Pressable>
 
-          <Pressable
-            onPress={() => {
-              add(product.id, qty);
-              router.back();
-            }}
-            hitSlop={8}
-            style={styles.cartBtn}
-          >
-            <ShoppingBag size={20} color={INK} strokeWidth={2.2} />
-          </Pressable>
-        </XStack>
+        {/* Add to cart (orange CTA) */}
+        <Pressable
+          onPress={() => {
+            add(product.id, qty);
+            router.back();
+          }}
+          hitSlop={4}
+          style={styles.cookFill}
+        >
+          <YStack flex={1} ai="center" jc="center" py="$3" br="$10" bg={ACCENT}>
+            <Text fontSize="$4" fontWeight="700" color="#FFFCF7">
+              Add to Cart
+            </Text>
+          </YStack>
+        </Pressable>
+      </XStack>
+    </YStack>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <YStack ai="flex-start">
+      <Text fontSize={11} color={MUTED} fontWeight="500">
+        {label}
+      </Text>
+      <Text fontSize="$4" fontWeight="700" color={INK} mt="$1" tt="capitalize">
+        {value}
+      </Text>
+    </YStack>
+  );
+}
+
+function NoteCard({ note, index }: { note: string; index: number }) {
+  // Soft palette of warm tones for the note thumbnails
+  const PALETTE = ['#F1E2D0', '#E8D9C4', '#EFD7C6', '#E3D6BF', '#EBDDCC'];
+  const bg = PALETTE[index % PALETTE.length] ?? NOTE_BG;
+
+  return (
+    <YStack width={92}>
+      <YStack
+        width={92}
+        height={92}
+        br="$5"
+        bg={bg}
+        ai="center"
+        jc="center"
+        position="relative"
+      >
+        <Text
+          fontSize="$2"
+          fontWeight="700"
+          color={INK}
+          tt="uppercase"
+          letterSpacing={1}
+          ta="center"
+          px="$2"
+        >
+          {note.split(' ')[0]}
+        </Text>
+
+        <YStack position="absolute" top={6} right={6}>
+          <GlassPill tone="light" style={styles.notePlus}>
+            <Plus size={12} color={INK} strokeWidth={2.4} />
+          </GlassPill>
+        </YStack>
       </YStack>
+      <Text fontSize="$3" color={INK} fontWeight="600" mt="$2" numberOfLines={1} tt="capitalize">
+        {note}
+      </Text>
+      <Text fontSize="$2" color={MUTED} mt="$0.5">
+        {index === 0 ? 'primary' : index === 1 ? 'middle' : 'finish'}
+      </Text>
     </YStack>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
-  },
-  frostBtn: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(15,13,10,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,252,247,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sizeBtn: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  cupWrap: {
-    borderWidth: 1.2,
-    borderColor: HAIRLINE,
-    borderRadius: 20,
-    position: 'relative',
-  },
-  cartBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  hero: { width: '100%', height: '100%' },
+  iconBtn: { width: 36, height: 36, borderRadius: 18 },
+  notePlus: { width: 22, height: 22, borderRadius: 11 },
+  cookFill: { flex: 1 },
 });
