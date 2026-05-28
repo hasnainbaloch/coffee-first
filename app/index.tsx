@@ -7,12 +7,12 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useQuery } from '@tanstack/react-query';
-import { ShoppingBag } from 'lucide-react-native';
-import { Text, XStack, YStack } from 'tamagui';
+import { Text, YStack } from 'tamagui';
 import { listFoodItems } from '@/api/food';
 import { listProducts } from '@/api/products';
 import { queryKeys } from '@/api/query-keys';
 import { BrandSplash } from '@/components/brand-splash';
+import { CartBar } from '@/components/cart-bar';
 import { FoodPage } from '@/components/food-page';
 import { GlassPill } from '@/components/glass-pill';
 import { ProductPage } from '@/components/product-page';
@@ -129,69 +129,32 @@ export default function ShowcaseScreen() {
         })}
       />
 
-      <XStack
-        position="absolute"
-        top={insets.top + 8}
-        left={0}
-        right={0}
-        px="$4"
-        ai="center"
-        jc="flex-end"
-        pointerEvents="box-none"
-      >
-        <Pressable onPress={() => router.push('/cart')} hitSlop={12}>
-          <GlassPill tone="light" style={styles.cartBtn}>
-            <ShoppingBag size={22} color="#1F1B17" />
-          </GlassPill>
-          {cartCount > 0 && (
-            <YStack style={styles.cartBadge}>
-              <Text fontSize={10} fontWeight="700" color="#FFFCF7">
-                {cartCount}
-              </Text>
-            </YStack>
-          )}
-        </Pressable>
-      </XStack>
-
+      {/* Menu entry — top-right (freed up by moving cart to the bottom) */}
       <Pressable
         onPress={() => router.push('/menu')}
         hitSlop={12}
-        style={[styles.menuBtnWrap, { bottom: insets.bottom + 24 }]}
+        style={[styles.menuBtnWrap, { top: insets.top + 8 }]}
       >
         <GlassPill tone="light" style={styles.menuBtn}>
           <Text fontSize="$4" fontWeight="700" color="#1F1B17">
-            Menu →
+            Menu
           </Text>
         </GlassPill>
       </Pressable>
+
+      {/* Futuristic floating cart bar — only when the cart has items */}
+      {cartCount > 0 && <CartBar />}
     </YStack>
   );
 }
 
 const styles = StyleSheet.create({
-  cartBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-  },
-  cartBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    backgroundColor: '#3E2723',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   menuBtnWrap: {
     position: 'absolute',
     right: 20,
   },
   menuBtn: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 999,
   },

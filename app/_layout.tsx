@@ -39,7 +39,7 @@ export default function RootLayout() {
                 <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="cart"
-                  options={{ presentation: 'modal', headerShown: false }}
+                  options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
                 />
                 <Stack.Screen name="menu" options={{ headerShown: false }} />
                 <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
